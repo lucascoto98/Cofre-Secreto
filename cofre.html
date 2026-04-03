@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Cofre Secreto</title>
+<style>
+  body {
+    background: black;
+    color: lime;
+    font-family: monospace;
+    text-align: center;
+    padding-top: 50px;
+  }
+
+  input, textarea {
+    background: black;
+    border: 1px solid lime;
+    color: lime;
+    padding: 10px;
+    margin: 10px;
+    width: 250px;
+  }
+
+  button {
+    background: lime;
+    color: black;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    margin: 5px;
+  }
+
+  .pagina { display: none; }
+  .mensagem {
+    border: 1px solid lime;
+    margin: 10px 0;
+    padding: 10px;
+    text-align: left;
+  }
+
+  footer {
+    margin-top: 50px;
+    font-size: 14px;
+    color: lime;
+  }
+</style>
+</head>
+<body>
+
+<h1>🔐 Cofre Secreto</h1>
+
+<!-- Intro -->
+<div id="intro" class="pagina" style="display:block;">
+  <p>⚠️ Aviso:</p>
+  <p>Os dados introduzidos são guardados apenas no teu dispositivo.</p>
+  <p>Não são enviados para a internet e o programador <strong>não pode aceder às tuas mensagens</strong>.</p>
+  <button onclick="continuar()">Continuar</button>
+</div>
+
+<!-- Página Login -->
+<div id="login" class="pagina">
+  <p>Introduz a password:</p>
+  <input type="password" id="password">
+  <br>
+  <button onclick="verificar()">Entrar</button>
+  <p id="erro"></p>
+</div>
+
+<!-- Página Cofre -->
+<div id="cofre" class="pagina">
+  <h2>🗝️ Acesso concedido</h2>
+  <textarea id="mensagem" placeholder="Escreve o teu segredo..."></textarea>
+  <br>
+  <button onclick="guardar()">Guardar</button>
+  <button onclick="mostrarMensagens()">Ver guardados</button>
+  <button onclick="logout()">Sair</button>
+  <p id="resultado"></p>
+</div>
+
+<!-- Página Mensagens -->
+<div id="mensagens" class="pagina">
+  <h2>📜 Mensagens Guardadas</h2>
+  <div id="lista"></div>
+  <button onclick="voltarCofre()">Voltar</button>
+</div>
+
+<footer>Programador: Lucas Côto</footer>
+
+<script>
+  const senhaCorreta = "583729";
+
+  function mostrarPagina(id) {
+    document.querySelectorAll('.pagina').forEach(div => div.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+  }
+
+  function continuar() {
+    mostrarPagina('login');
+  }
+
+  function verificar() {
+    const input = document.getElementById("password").value;
+    if(input === senhaCorreta) {
+      mostrarPagina('cofre');
+      document.getElementById("erro").innerText = "";
+    } else {
+      document.getElementById("erro").innerText = "Password errada!";
+    }
+  }
+
+  function guardar() {
+    const msg = document.getElementById("mensagem").value;
+    if(!msg) return;
+    let mensagens = JSON.parse(localStorage.getItem("segredos") || "[]");
+    mensagens.push(msg);
+    localStorage.setItem("segredos", JSON.stringify(mensagens));
+    document.getElementById("resultado").innerText = "Guardado!";
+    document.getElementById("mensagem").value = "";
+  }
+
+  function mostrarMensagens() {
+    const listaDiv = document.getElementById("lista");
+    listaDiv.innerHTML = "";
+    const mensagens = JSON.parse(localStorage.getItem("segredos") || "[]");
+    if(mensagens.length === 0) {
+      listaDiv.innerHTML = "<p>Nenhuma mensagem guardada.</p>";
+    } else {
+      mensagens.forEach((msg, i) => {
+        const div = document.createElement("div");
+        div.className = "mensagem";
+        div.innerText = msg;
+        listaDiv.appendChild(div);
+      });
+    }
+    mostrarPagina('mensagens');
+  }
+
+  function voltarCofre() { mostrarPagina('cofre'); }
+  function logout() { mostrarPagina('login'); }
+</script>
+
+</body>
+</html>
